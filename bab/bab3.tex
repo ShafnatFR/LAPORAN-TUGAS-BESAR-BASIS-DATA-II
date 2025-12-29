@@ -1,0 +1,281 @@
+﻿\chapter{IMPLEMENTASI MONGODB}
+
+\section{Persiapan Lingkungan}
+Sebelum melakukan implementasi basis data, dilakukan persiapan lingkungan kerja (\textit{environment setup}) untuk memastikan MongoDB dapat berjalan dengan baik dan mendukung skrip yang akan dijalankan. Perangkat lunak dan konfigurasi yang digunakan dalam tugas besar ini adalah:
+\begin{enumerate}
+    \item \textbf{Database Management System:} MongoDB Community Server (versi terbaru) yang berjalan pada localhost.
+    \item \textbf{Database Tool:} MongoDB Shell (\texttt{mongosh}) untuk eksekusi skrip secara \textit{command-line} dan MongoDB Compass untuk visualisasi data secara GUI.
+    \item \textbf{Nama Database:} \texttt{kelaskita\_db}.
+    \item \textbf{Bahasa Skrip:} JavaScript (JS) yang kompatibel dengan sintaksis MongoDB Shell.
+\end{enumerate}
+
+\section{Script Pembuatan \& Insert Data}
+Pada tahap ini, dilakukan pembuatan koleksi (\textit{collections}) dan pengisian data awal (\textit{dummy data}). Berdasarkan rancangan pada Bab II, skrip ini menerapkan strategi \textit{Embedding} (dokumen bersarang) dan \textit{Referencing}.
+
+Berikut adalah implementasi kode lengkap untuk membersihkan database lama, membuat koleksi baru, dan memasukkan data simulasi:
+
+\begin{lstlisting}[language=Java, caption=Script Setup dan Insert Data]
+const idMentor = ObjectId();
+const idUserSiswa = ObjectId();
+const idKelasLaravel = ObjectId();
+const idKelasFlutter = ObjectId();
+const idSubMateri1 = ObjectId();
+const idSubMateri2 = ObjectId();
+const idSubMateri3 = ObjectId();
+
+// 1. KOLEKSI: USERS
+db.users.insertMany([
+  {
+    _id: idMentor,
+    first_name: "Sandhika",
+    last_name: "Galih",
+    username: "sandhikagalih",
+    email: "sandhika@kelaskita.com",
+    password: "$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi",
+    role: "mentor",
+    deskripsi: "Saya suka ngoding",
+    foto_profil: "uploads/users/sandhika.jpg",
+    status: "active",
+    created_at: new Date(),
+    updated_at: new Date(),
+    data_mentor: {
+      keahlian: "Web Programming",
+      deskripsi_mentor: "Dosen dan Content Creator Web Programming UNPAS",
+      bank_name: "BCA",
+      rekening_bank: "1234567890",
+      nama_rekening_mentor: "Sandhika Galih",
+      status: "approved"
+    }
+  },
+  {
+    _id: idUserSiswa,
+    first_name: "Mahasiswa",
+    last_name: "Telkom",
+    username: "student_telkom",
+    email: "student@telkomuniversity.ac.id",
+    password: "$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi",
+    role: "student",
+    deskripsi: "Belajar terus",
+    foto_profil: "uploads/users/mhs.jpg",
+    status: "active",
+    created_at: new Date(),
+    updated_at: new Date(),
+    keranjang: [
+        {
+            id_kelas: idKelasFlutter,
+            created_at: new Date()
+        }
+    ]
+  }
+]);
+
+// 2. KOLEKSI: KELAS
+db.kelas.insertMany([
+  {
+    _id: idKelasLaravel,
+    id_mentor: idMentor,
+    nama_kelas: "Mastering Laravel 11",
+    slug: "mastering-laravel-11",
+    kategori: "Web Development",
+    harga: 150000.00,
+    thumbnail: "uploads/kelas/laravel11.jpg",
+    description: "Belajar Laravel dari nol sampai deploy.",
+    status_publikasi: "published",
+    created_at: new Date(),
+    updated_at: new Date(),
+    mentor_snapshot: {
+        first_name: "Sandhika",
+        last_name: "Galih",
+        foto_profil: "uploads/users/sandhika.jpg"
+    },
+    list_materi: [
+      {
+        urutan: 1,
+        judul_materi: "Pendahuluan",
+        list_sub_materi: [
+          {
+            _id: idSubMateri1,
+            urutan: 1,
+            judul_sub: "Instalasi Tools",
+            teks_pembelajaran: "Silakan download XAMPP...",
+            video: {
+                file_path: "uploads/videos/intro.mp4",
+                durasi: "10:05"
+            },
+            dokumen: null
+          },
+          {
+            _id: idSubMateri2,
+            urutan: 2,
+            judul_sub: "Konsep MVC",
+            teks_pembelajaran: "MVC adalah...",
+            video: {
+                file_path: "uploads/videos/mvc.mp4",
+                durasi: "15:00"
+            },
+            dokumen: null
+          }
+        ]
+      },
+      {
+        urutan: 2,
+        judul_materi: "Database & Migration",
+        list_sub_materi: [
+           {
+            _id: idSubMateri3,
+            urutan: 1,
+            judul_sub: "Modul PDF Database",
+            teks_pembelajaran: "Baca modul ini.",
+            video: null,
+            dokumen: {
+                file_path: "uploads/docs/modul1.pdf",
+                tipe_file: "application/pdf"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    _id: idKelasFlutter,
+    id_mentor: idMentor,
+    nama_kelas: "Flutter Food Delivery",
+    slug: "flutter-food-delivery",
+    kategori: "Mobile Development",
+    harga: 200000.00,
+    thumbnail: "uploads/kelas/flutter.jpg",
+    description: "Membuat aplikasi clone GoFood.",
+    status_publikasi: "draft",
+    created_at: new Date(),
+    updated_at: new Date(),
+    mentor_snapshot: {
+        first_name: "Sandhika",
+        last_name: "Galih",
+        foto_profil: "uploads/users/sandhika.jpg"
+    },
+    list_materi: []
+  }
+]);
+
+// 3. KOLEKSI: TRANSAKSI
+db.transaksi.insertOne({
+  id_user: idUserSiswa,
+  kode_invoice: "INV/2025/001",
+  total_harga: 150000.00,
+  status: "paid",
+  bukti_bayar: "uploads/bukti/tf_bca.jpg",
+  tgl_transaksi: new Date(),
+  created_at: new Date(),
+  updated_at: new Date(),
+  detail_metode_pembayaran: {
+    nama_metode: "Transfer Bank BCA",
+    nomor_rekening: "88889999",
+    nama_pemilik: "PT Kelaskita"
+  },
+  detail_transaksi: [
+    {
+      id_kelas: idKelasLaravel,
+      nama_kelas: "Mastering Laravel 11",
+      harga_saat_beli: 150000.00
+    }
+  ]
+});
+
+// 4. KOLEKSI: PROGRESS & REVIEWS
+db.progress.insertOne({
+  id_user: idUserSiswa,
+  id_kelas: idKelasLaravel,
+  created_at: new Date(),
+  updated_at: new Date(),
+  completed_sub_materi: [
+      idSubMateri1,
+      idSubMateri2
+  ],
+  is_finished: false
+});
+
+db.reviews.insertOne({
+  id_user: idUserSiswa,
+  id_kelas: idKelasLaravel,
+  bintang: 5,
+  isi_review: "Kelasnya mantap, mentornya jelas.",
+  created_at: new Date(),
+  updated_at: new Date()
+});
+
+// 5. KOLEKSI: REPORTS
+db.reports.insertMany([
+  {
+    id_user: idUserSiswa,
+    id_kelas: idKelasLaravel,
+    kategori: "Video Error",
+    keterangan: "Video pada sub materi 'Instalasi Tools' tidak bisa diputar.",
+    status: "open",
+    created_at: new Date(),
+    updated_at: new Date()
+  },
+  {
+    id_user: idUserSiswa,
+    id_kelas: null,
+    kategori: "Bug Sistem",
+    keterangan: "Tombol logout tidak berfungsi di tampilan mobile.",
+    status: "resolved",
+    created_at: new Date(),
+    updated_at: new Date()
+  }
+]);
+\end{lstlisting}
+
+\section{Implementasi Query}
+Setelah data berhasil dimuat, tahap selanjutnya adalah menguji operasi basis data untuk memastikan skema yang dirancang dapat melayani kebutuhan fungsional sistem. Berikut adalah contoh implementasi query utama:
+
+\subsection*{A. Menampilkan Katalog Kelas (Read)}
+Query ini digunakan untuk menampilkan daftar kelas yang berstatus "published" pada halaman utama, lengkap dengan informasi mentor (tanpa perlu melakukan \textit{join} ke tabel users berkat \textit{snapshot}).
+
+\begin{lstlisting}[language=Java, caption=Query Menampilkan Katalog Kelas]
+db.kelas.find(
+    { status_publikasi: "published" },
+    { nama_kelas: 1, harga: 1, "mentor_snapshot.first_name": 1, thumbnail: 1 }
+).pretty();
+\end{lstlisting}
+
+\subsection*{B. Pencarian Kelas Berdasarkan Kategori (Filtering)}
+Digunakan ketika user ingin menyaring kelas khusus bidang tertentu, misalnya "Web Development".
+\begin{lstlisting}[language=Java, caption=Query Pencarian Berdasarkan Kategori]
+db.kelas.find({ kategori: "Web Development" });
+\end{lstlisting}
+
+\subsection*{C. Update Progress Belajar Siswa}
+Ketika siswa menyelesaikan sub-materi baru, sistem akan menambahkan ID sub-materi tersebut ke dalam array \texttt{completed\_sub\_materi} menggunakan operator \texttt{\$addToSet}.
+\begin{lstlisting}[language=Java, caption=Query Update Progress Belajar Siswa]
+db.progress.updateOne(
+    { id_user: idUserSiswa, id_kelas: idKelasLaravel },
+    {
+        $addToSet: { completed_sub_materi: idSubMateri3 },
+        $set: { updated_at: new Date() }
+    }
+);
+\end{lstlisting}
+
+\subsection*{D. Menghitung Persentase Kelulusan (Aggregation)}
+Sistem dapat menghitung jumlah materi yang telah diselesaikan oleh siswa menggunakan fitur agregasi sederhana pada array.
+\begin{lstlisting}[language=Java, caption=Query Agregasi Persentase Kelulusan]
+db.progress.aggregate([
+    { $match: { id_user: idUserSiswa, id_kelas: idKelasLaravel } },
+    {
+        $project: {
+            total_selesai: { $size: "$completed_sub_materi" },
+            status_selesai: "$is_finished"
+        }
+    }
+]);
+\end{lstlisting}
+
+\subsection*{E. Soft Delete Data Laporan}
+Dalam sistem pelaporan, data jarang dihapus secara permanen. Fitur ini mengubah status laporan menjadi "resolved".
+\begin{lstlisting}[language=Java, caption=Query Soft Delete Data Laporan]
+db.reports.updateOne(
+    { kategori: "Video Error", id_user: idUserSiswa },
+    { $set: { status: "resolved", updated_at: new Date() } }
+);
+\end{lstlisting}

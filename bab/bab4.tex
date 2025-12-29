@@ -1,0 +1,21 @@
+﻿\chapter{PENUTUP}
+
+\section{Kesimpulan}
+Berdasarkan tahap perancangan hingga implementasi migrasi basis data dari model relasional (SQL) ke model dokumen (MongoDB) pada studi kasus aplikasi KelasKita, dapat ditarik beberapa kesimpulan sebagai berikut:
+\begin{enumerate}
+    \item \textbf{Keberhasilan Transformasi Skema:} Proses transformasi desain basis data telah berhasil dilakukan dengan mengubah struktur tabel yang kaku menjadi koleksi dokumen yang fleksibel. Penerapan strategi \textit{Embedding} pada koleksi users (untuk data mentor) dan koleksi kelas (untuk silabus materi) terbukti efektif dalam menyatukan data yang saling terkait ke dalam satu dokumen JSON.
+    \item \textbf{Optimasi Performa Pembacaan (Read Performance):} Penggunaan teknik \textit{Snapshotting} pada data mentor di dalam koleksi kelas dan data produk di dalam koleksi transaksi berhasil menghilangkan kebutuhan akan operasi JOIN yang kompleks. Hal ini memungkinkan aplikasi menampilkan halaman detail kelas dan riwayat transaksi dengan lebih cepat dan efisien.
+    \item \textbf{Fleksibilitas Struktur Data:} Model NoSQL yang diterapkan mampu menangani variasi struktur data, khususnya pada modul materi pembelajaran yang memiliki hierarki \textit{deep nesting} (Materi > Sub-Materi > Video/Dokumen) tanpa memerlukan tabel terpisah yang rumit.
+    \item \textbf{Integritas Data Transaksi:} Mekanisme duplikasi data (snapshot) pada koleksi transaksi menjamin bahwa perubahan harga kelas atau perubahan nama mentor di masa depan tidak akan mengubah data historis pada invoice yang sudah terbayar, menjaga validitas laporan keuangan.
+\end{enumerate}
+
+\section{Saran}
+Meskipun implementasi dasar telah berjalan dengan baik, terdapat beberapa saran pengembangan untuk meningkatkan performa, keamanan, dan keandalan sistem basis data KelasKita di masa mendatang:
+\begin{enumerate}
+    \item \textbf{Implementasi Indexing:} Disarankan untuk menambahkan indeks (\textit{indexing}) pada field yang sering digunakan dalam pencarian, seperti slug, kategori, email, dan username. Hal ini krusial untuk menjaga performa \textit{query} tetap cepat seiring dengan pertumbuhan jumlah data pengguna dan kelas.
+    \item \textbf{Penerapan Schema Validation:} Mengingat sifat MongoDB yang \textit{schema-less}, disarankan untuk menerapkan aturan validasi skema (\textit{JSON Schema Validation}) di tingkat database. Hal ini bertujuan untuk menjaga konsistensi tipe data (misalnya memastikan harga selalu bertipe numerik dan email memiliki format yang benar).
+    \item \textbf{Pemanfaatan Aggregation Pipeline:} Untuk kebutuhan fitur analitik yang lebih kompleks, seperti menghitung total pendapatan bulanan atau menyusun laporan popularitas kelas, disarankan untuk menggunakan fitur \textit{Aggregation Pipeline} MongoDB yang lebih \textit{advance} dibandingkan operasi \textit{find} biasa.
+    \item \textbf{Manajemen Keamanan Data:} Dalam lingkungan produksi, pastikan untuk menerapkan autentikasi berbasis peran (\textit{Role-Based Access Control}) pada koneksi MongoDB dan tidak menyimpan \textit{connection string} secara \textit{hardcode} di dalam kode aplikasi.
+\end{enumerate}
+
+\end{document}

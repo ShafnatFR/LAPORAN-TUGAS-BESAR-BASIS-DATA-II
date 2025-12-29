@@ -1,0 +1,16 @@
+\chapter{PENDAHULUAN}
+
+\section{Latar Belakang \& Deskripsi Proyek}
+KelasKita adalah sebuah sistem informasi berbasis website yang berguna untuk platform \textit{bootcamp} atau \textit{e-learning}. Platform ini juga dibuat untuk memfasilitasi para pengguna untuk meningkatkan \textit{skill} mereka di berbagai bidang melalui akses kelas yang tersedia, baik secara gratis maupun berbayar.
+
+Pada pembangunan tahap awal, pengelolaan data KelasKita menggunakan basis data relasional (SQL). Namun, pada laporan tugas besar ini, dilakukan proses migrasi desain basis data menuju model NoSQL menggunakan MongoDB.
+
+Keputusan migrasi ini didasari oleh kebutuhan sistem akan fleksibilitas skema data (\textit{schema-less}) yang dimiliki MongoDB, sehingga mampu menangani variasi struktur data materi pembelajaran yang dinamis serta mendukung skalabilitas performa aplikasi di masa mendatang.
+
+\section{Tujuan}
+Berdasarkan latar belakang di atas, tujuan dari pengerjaan Tugas Besar ini adalah:
+\begin{enumerate}
+    \item \textbf{Transformasi Database:} Merancang ulang skema database relasional (ER Diagram) dari proyek KelasKita menjadi model dokumen (\textit{document-oriented}) yang sesuai dengan standar NoSQL pada MongoDB.
+    \item \textbf{Implementasi Migrasi Data:} Menyusun script MongoDB untuk pembuatan \textit{collections} dan melakukan simulasi migrasi data (\textit{data insertion}) dari struktur tabel SQL ke format JSON.
+    \item \textbf{Penerapan Operasi Database:} Mengimplementasikan operasi CRUD (\textit{Create, Read, Update, Delete}) dan \textit{query} pencarian data untuk memverifikasi bahwa database NoSQL yang dibangun dapat mendukung fungsionalitas sistem \textit{e-learning}.
+\end{enumerate}

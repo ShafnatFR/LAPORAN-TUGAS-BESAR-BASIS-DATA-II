@@ -1,0 +1,75 @@
+% ============================================================
+% MAIN FILE - LaTeX Report (Modular Structure)
+% Laporan Tugas Besar Basis Data II - KelasKita
+% ============================================================
+
+% Load configuration (packages, settings, colors)
+\input{config}
+
+\begin{document}
+
+% ============================================================
+% COVER PAGE
+% ============================================================
+\begin{titlepage}
+    \centering
+    \vspace*{1cm}
+    
+    {\Large \textbf{LAPORAN TUGAS BESAR BASIS DATA II}\par}
+    \vspace{0.5cm}
+    {\large \textbf{Mengubah Desain Database Relasional Aplikasi KelasKita ke MongoDB}\par}
+    
+    \vspace{1cm}
+    \includegraphics[width=6cm]{image/logo.png}
+    \vspace{1cm}
+    
+    \textbf{Disusun oleh:}\par
+    \vspace{0.5cm}
+    \begin{tabular}{ll}
+        607012400101 & Aliq Nur Shiddiq \\
+        607012430018 & Nadia Syahida Rahmi \\
+        607012400075 & Shafnat Fuaini Ramadhan \\
+        607012400054 & Fahlivy Adithia Sugara \\
+    \end{tabular}
+    
+    \vfill
+    
+    \textbf{PROGRAM STUDI D3 SISTEM INFORMASI}\\
+    \textbf{FAKULTAS ILMU TERAPAN}\\
+    \textbf{UNIVERSITAS TELKOM, BANDUNG}\\
+    \textbf{2025}
+    
+\end{titlepage}
+
+% ============================================================
+% FRONT MATTER (Roman numerals)
+% ============================================================
+\pagenumbering{roman}
+
+% Table of Contents
+\tableofcontents
+\addcontentsline{toc}{chapter}{Daftar Isi}
+\newpage
+
+% List of Figures
+\addcontentsline{toc}{chapter}{Daftar Gambar}
+\listoffigures
+\newpage
+
+% List of Listings
+\addcontentsline{toc}{chapter}{Daftar Listing}
+\lstlistoflistings
+\newpage
+
+% ============================================================
+% MAIN CONTENT (Arabic numerals)
+% ============================================================
+\pagenumbering{arabic}
+
+% Import chapters
+\input{bab/bab1}
+\input{bab/bab2}
+\input{bab/bab3}
+\input{bab/bab4}
+
+\end{document}

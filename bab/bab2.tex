@@ -1,0 +1,70 @@
+\chapter{PERANCANGAN DATABASE}
+
+\section{Desain ERD}
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\textwidth]{image/ERD.png}
+    \caption{Desain ERD KelasKita}
+    \label{fig:erd}
+\end{figure}
+
+\section{Transformasi Skema}
+Transformasi dari model relasional ke model dokumen (NoSQL/MongoDB) dilakukan dengan tujuan utama untuk mengoptimalkan performa pembacaan (\textit{read performance}) dengan cara mengurangi kebutuhan akan \textit{join} antar tabel.
+
+Strategi \textit{mapping} yang diterapkan adalah kombinasi antara teknik \textbf{Embedding} (Dokumen Bersarang) dan \textbf{Referencing} (Menggunakan ID Antar Dokumen).
+
+\section{Rancangan Koleksi}
+Rancangan koleksi berikut mengacu pada basis data NoSQL (MongoDB) dan merupakan hasil transformasi skema relasional, mengoptimalkan struktur untuk performa pembacaan data.
+
+\begin{sloppypar}
+\begin{enumerate}
+    \item \textbf{Koleksi Users}
+    \begin{itemize}
+        \item \textbf{Struktur:} Menyimpan atribut profil standar (\texttt{first\_name, last\_name, username, email, password, role, status, deskripsi, foto\_profil}).
+        \item \textbf{Embedding (Data Mentor):} Jika role adalah "mentor", objek \texttt{data\_mentor} akan di-embed yang berisi detail keahlian, status verifikasi, dan informasi rekening bank.
+        \item \textbf{Embedding (Keranjang):} Menyimpan daftar \texttt{id\_kelas} yang dimasukkan ke keranjang belanja oleh siswa secara langsung di dalam dokumen user untuk akses cepat saat checkout.
+    \end{itemize}
+
+    \item \textbf{Koleksi Kelas}
+    \begin{itemize}
+        \item \textbf{Struktur:} Menyimpan atribut \texttt{nama\_kelas, slug, kategori, harga, thumbnail, description, dan status\_publikasi}.
+        \item \textbf{Referencing \& Snapshotting (Mentor):} Menyimpan \texttt{id\_mentor} (referensi) sekaligus \texttt{mentor\_snapshot} (nama dan foto) agar halaman daftar kelas tidak perlu melakukan \textit{lookup} ke koleksi user hanya untuk menampilkan nama mentor.
+        \item \textbf{Deep Embedding:}
+        \begin{enumerate}[label=\alph*.]
+            \item \textbf{Materi:} Array \texttt{list\_materi} berisi judul dan urutan.
+            \item \textbf{Sub-Materi:} Di dalam materi, terdapat array \texttt{list\_sub\_materi} yang memiliki \texttt{\_id} unik untuk pelacakan progres.
+            \item \textbf{Media Konten:} Detail video atau dokumen di-embed langsung di level sub-materi.
+        \end{enumerate}
+    \end{itemize}
+
+    \item \textbf{Koleksi Transaksi}
+    \begin{itemize}
+        \item \textbf{Struktur:} Menyimpan \texttt{kode\_invoice, total\_harga, status (paid/pending), bukti\_bayar}, dan tanggal transaksi.
+        \item \textbf{Referencing:} Menghubungkan ke \texttt{id\_user} (pembeli).
+        \item \textbf{Snapshotting:}
+        \begin{enumerate}[label=\alph*.]
+            \item \texttt{detail\_metode\_pembayaran}: Menyimpan salinan data bank pada saat transaksi terjadi.
+            \item \texttt{transaksi\_detail}: Array yang menyimpan \texttt{id\_kelas} beserta \texttt{nama\_kelas} dan \texttt{harga\_saat\_beli} untuk mencegah perubahan data histori jika harga kelas berubah di masa depan.
+        \end{enumerate}
+    \end{itemize}
+
+    \item \textbf{Koleksi Progress}
+    \begin{itemize}
+        \item \textbf{Referencing:} Menghubungkan \texttt{id\_user} dengan \texttt{id\_kelas}.
+        \item \textbf{Array Tracking:} Menggunakan field \texttt{completed\_sub\_materi} yang berisi kumpulan \texttt{\_id} dari sub-materi yang telah diselesaikan. Ini mempermudah kalkulasi persentase kemajuan belajar melalui operator \texttt{\$size}.
+    \end{itemize}
+
+    \item \textbf{Koleksi Reviews}
+    \begin{itemize}
+        \item \textbf{Struktur:} Menyimpan bintang (rating), \texttt{isi\_review}, dan timestamp.
+        \item \textbf{Referencing:} Menyimpan \texttt{id\_user} (pemberi ulasan) dan \texttt{id\_kelas} (objek ulasan). Data ini dipisahkan dari koleksi kelas untuk menghindari pertumbuhan dokumen kelas yang tidak terbatas.
+    \end{itemize}
+
+    \item \textbf{Koleksi Reports}
+    \begin{itemize}
+        \item \textbf{Struktur:} Menyimpan \texttt{id\_user}, \texttt{id\_kelas}, \texttt{kategori}, \texttt{keterangan}, dan \texttt{status}.
+        \item \textbf{Referencing:} Menghubungkan \texttt{id\_user} (pelapor) dan \texttt{id\_kelas} (kelas yang dilaporkan, bisa null jika laporan bersifat umum).
+        \item \textbf{Status Tracking:} Field \texttt{status} digunakan untuk melacak status laporan ("open" atau "resolved").
+    \end{itemize}
+\end{enumerate}
+\end{sloppypar}
